@@ -13,69 +13,7 @@
 <meta name="theme-color" content="#f8b8d7">
 
 <title>ARK Color Collection</title>
-@media (max-width:600px){
 
-  table{
-
-    min-width:0;
-
-    width:100%;
-
-    table-layout:fixed;
-
-  }
-
-  th,td{
-
-    padding:6px 1px;
-
-    font-size:10px;
-
-  }
-
-  th:first-child,td:first-child{
-
-    min-width:0;
-
-    width:100px;
-
-    padding:5px 3px;
-
-  }
-
-  .color{
-
-    gap:4px;
-
-    font-size:10px;
-
-  }
-
-  .swatch{
-
-    width:19px;
-
-    height:19px;
-
-  }
-
-  td input{
-
-    width:16px;
-
-    height:16px;
-
-    margin:0;
-
-  }
-
-  .tablewrap{
-
-    overflow-x:hidden;
-
-  }
-
-}
 <style>
 
 *{box-sizing:border-box}
@@ -139,6 +77,62 @@ td input{width:18px;height:18px;accent-color:#df8bb8}
 .badge{font-size:12px;background:#eef5ff;padding:4px 8px;border-radius:20px}
 
 footer{text-align:center;font-size:11px;color:#998ba2;padding:15px}
+
+/* iPhone・スマートフォン用 */
+
+@media(max-width:600px){
+
+ main{padding:8px}
+
+ .panel{padding:10px}
+
+ .tablewrap{overflow-x:hidden}
+
+ table{
+
+  width:100%;
+
+  min-width:0;
+
+  table-layout:fixed;
+
+  font-size:10px;
+
+ }
+
+ th,td{padding:6px 1px;font-size:10px}
+
+ th:first-child,td:first-child{
+
+  width:104px;
+
+  min-width:0;
+
+  padding:5px 3px;
+
+ }
+
+ th:not(:first-child),td:not(:first-child){width:auto}
+
+ .color{gap:4px;font-size:10px}
+
+ .swatch{width:19px;height:19px}
+
+ td input{
+
+  width:16px;
+
+  height:16px;
+
+  margin:0;
+
+  padding:0;
+
+ }
+
+ .small{line-height:1.5}
+
+}
 
 </style>
 
@@ -228,7 +222,7 @@ footer{text-align:center;font-size:11px;color:#998ba2;padding:15px}
 
 <button class="green" id="backup">バックアップ保存</button>
 
-<label><button onclick="document.getElementById('restore').click()">バックアップ復元</button></label>
+<button onclick="document.getElementById('restore').click()">バックアップ復元</button>
 
 <input id="restore" type="file" accept=".json" hidden>
 
@@ -268,7 +262,9 @@ function load(){
 
    data.dinosaurs=old.dinosaurs.map((d,i)=>({
 
-    id:String(d.id||uid()),name:String(d.name||'恐竜'+(i+1)),
+    id:String(d.id||uid()),
+
+    name:String(d.name||'恐竜'+(i+1)),
 
     checks:d.checks&&typeof d.checks==='object'?d.checks:{}
 
@@ -308,6 +304,12 @@ function toggle(id,r){
 
 }
 
+function escapeHTML(s){
+
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+
+}
+
 function renderDinos(){
 
  $('dinos').innerHTML=data.dinosaurs.map(d=>
@@ -322,7 +324,11 @@ function renderDinos(){
 
  </div>`).join('');
 
- $('dinos').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{data.selected=b.dataset.pick;save();render()});
+ $('dinos').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+
+  data.selected=b.dataset.pick;save();render()
+
+ });
 
  $('dinos').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
 
@@ -350,8 +356,6 @@ function renderDinos(){
 
 }
 
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
 function renderTable(){
 
  const d=current(),q=$('search').value.toLowerCase().trim(),f=$('filter').value;
@@ -368,7 +372,13 @@ function renderTable(){
 
  $('bar').style.width=pct+'%';
 
- if(!d){$('colors').innerHTML='<tr><td colspan="7">上から恐竜を追加してね。</td></tr>';return}
+ if(!d){
+
+  $('colors').innerHTML='<tr><td colspan="7">上から恐竜を追加してね。</td></tr>';
+
+  return
+
+ }
 
  const list=colors.filter(c=>{
 
@@ -380,15 +390,13 @@ function renderTable(){
 
  });
 
- $('colors').innerHTML=list.map(c=>{
+ $('colors').innerHTML=list.map(c=>
 
-  const lum=parseInt(c.hex.slice(1,3),16)*.299+parseInt(c.hex.slice(3,5),16)*.587+parseInt(c.hex.slice(5,7),16)*.114;
+ `<tr><td><div class="color"><span class="swatch" style="background:${c.hex}"></span><span><b>ID ${c.id}</b><br>${escapeHTML(c.name)}</span></div></td>`+
 
-  return `<tr><td><div class="color"><span class="swatch" style="background:${c.hex}"></span><span><b>ID ${c.id}</b><br>${escapeHTML(c.name)}</span></div></td>`+
+ [0,1,2,3,4,5].map(r=>`<td><input type="checkbox" data-id="${c.id}" data-r="${r}" ${isChecked(d,c.id,r)?'checked':''}></td>`).join('')+'</tr>'
 
-  [0,1,2,3,4,5].map(r=>`<td><input type="checkbox" data-id="${c.id}" data-r="${r}" ${isChecked(d,c.id,r)?'checked':''}></td>`).join('')+'</tr>';
-
- }).join('')||'<tr><td colspan="7">該当する色はありません。</td></tr>';
+ ).join('')||'<tr><td colspan="7">該当する色はありません。</td></tr>';
 
  $('colors').querySelectorAll('input').forEach(x=>x.onchange=()=>toggle(Number(x.dataset.id),Number(x.dataset.r)));
 
@@ -398,25 +406,35 @@ function render(){renderDinos();renderTable()}
 
 $('add').onclick=()=>{
 
- const n=$('newName').value.trim();if(!n)return alert('恐竜名を入力してね');
+ const n=$('newName').value.trim();
+
+ if(!n)return alert('恐竜名を入力してね');
 
  const d={id:uid(),name:n,checks:{}};
 
- data.dinosaurs.push(d);data.selected=d.id;$('newName').value='';save();render();
+ data.dinosaurs.push(d);data.selected=d.id;
+
+ $('newName').value='';save();render();
 
 };
 
 $('newName').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
 
-$('search').oninput=renderTable;$('filter').onchange=renderTable;
+$('search').oninput=renderTable;
+
+$('filter').onchange=renderTable;
 
 $('backup').onclick=()=>{
 
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
 
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ const a=document.createElement('a');
 
- a.download='ark-color-backup.json';a.click();URL.revokeObjectURL(a.href);
+ a.href=URL.createObjectURL(blob);
+
+ a.download='ark-color-backup.json';
+
+ a.click();URL.revokeObjectURL(a.href);
 
 };
 
@@ -446,9 +464,17 @@ async function loadColors(){
 
   const cached=JSON.parse(localStorage.getItem(CACHE)||'null');
 
-  if(Array.isArray(cached)&&cached.length>100)colors=cached.filter(c=>allowed(Number(c.id)));
+  if(Array.isArray(cached)&&cached.length>100)
 
-  if(colors.length){$('status').textContent='保存済みカラー情報を表示中。Wikiを確認しています…';renderTable()}
+   colors=cached.filter(c=>allowed(Number(c.id)));
+
+  if(colors.length){
+
+   $('status').textContent='保存済みカラー情報を表示中。Wikiを確認しています…';
+
+   renderTable()
+
+  }
 
   const url='https://ark.wiki.gg/api.php?action=parse&page=Color_IDs&prop=text&format=json&origin=*';
 
@@ -458,7 +484,9 @@ async function loadColors(){
 
   const json=await res.json();
 
-  const html=json?.parse?.text?.['*'];if(!html)throw Error('Wiki data missing');
+  const html=json?.parse?.text?.['*'];
+
+  if(!html)throw Error('Wiki data missing');
 
   const doc=new DOMParser().parseFromString(html,'text/html'),map=new Map();
 
@@ -466,7 +494,9 @@ async function loadColors(){
 
    const t=li.textContent.replace(/\s+/g,' ');
 
-   const id=t.match(/\bID:\s*(\d+)/i),hex=t.match(/sRGB:\s*(#[0-9a-f]{6})/i);
+   const id=t.match(/\bID:\s*(\d+)/i);
+
+   const hex=t.match(/sRGB:\s*(#[0-9a-f]{6})/i);
 
    if(id&&hex&&allowed(Number(id[1]))){
 
@@ -482,7 +512,9 @@ async function loadColors(){
 
   if(result.length<100)throw Error('カラー情報が不足しています: '+result.length);
 
-  colors=result;localStorage.setItem(CACHE,JSON.stringify(colors));
+  colors=result;
+
+  localStorage.setItem(CACHE,JSON.stringify(colors));
 
   $('status').textContent='Wikiからカラー情報を取得しました（'+colors.length+'色）。';
 
@@ -490,7 +522,11 @@ async function loadColors(){
 
   console.error(e);
 
-  $('status').textContent=colors.length?'保存済みカラー情報を使用中。Wikiの更新取得はできませんでした。':'カラー情報の取得に失敗しました。通信を確認して再読み込みしてください。';
+  $('status').textContent=colors.length?
+
+   '保存済みカラー情報を使用中。Wikiの更新取得はできませんでした。':
+
+   'カラー情報の取得に失敗しました。通信を確認して再読み込みしてください。';
 
  }
 
