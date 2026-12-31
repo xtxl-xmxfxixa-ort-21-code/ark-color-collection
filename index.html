@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="theme-color" content="#f8c6df">
+
+<title>ARK Color Collection</title>
+
+<style>
+
+:root {
+
+  --pink:#f5b9d3;
+
+  --purple:#cbb9f3;
+
+  --blue:#b9dcf7;
+
+  --green:#c5e8d1;
+
+  --text:#65566c;
+
+  --bg:#fff8fc;
+
+}
+
+* {box-sizing:border-box}
+
+body {
+
+  margin:0;
+
+  background:var(--bg);
+
+  color:var(--text);
+
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+
+}
+
+header {
+
+  background:linear-gradient(120deg,#f9c7dc,#d9c9f6,#c2e4f8);
+
+  padding:25px 16px 20px;
+
+  text-align:center;
+
+  border-radius:0 0 25px 25px;
+
+}
+
+header h1 {margin:0;font-size:23px}
+
+header p {margin:6px 0 0;font-size:11px;letter-spacing:2px}
+
+main {max-width:850px;margin:auto;padding:15px}
+
+.panel {
+
+  background:white;
+
+  border-radius:18px;
+
+  padding:15px;
+
+  margin-bottom:14px;
+
+  box-shadow:0 3px 12px #9b7d9910;
+
+}
+
+h2 {font-size:17px;margin:0 0 12px}
+
+button,input {
+
+  font:inherit;
+
+}
+
+button {
+
+  border:0;
+
+  border-radius:12px;
+
+  padding:10px 14px;
+
+  background:#f4d2e4;
+
+  color:#755b70;
+
+  font-weight:bold;
+
+  cursor:pointer;
+
+}
+
+button.secondary {background:#e6ddf8}
+
+button.danger {background:#f9d9d9}
+
+input {
+
+  border:1px solid #eadce9;
+
+  border-radius:11px;
+
+  padding:11px;
+
+  width:100%;
+
+  color:var(--text);
+
+  background:#fffafd;
+
+  outline:none;
+
+}
+
+.actions {display:flex;gap:7px;flex-wrap:wrap}
+
+.dino-list {
+
+  display:flex;
+
+  gap:8px;
+
+  overflow-x:auto;
+
+  padding:3px 0 10px;
+
+}
+
+.dino-item {
+
+  flex-shrink:0;
+
+  background:#f8e8f1;
+
+  border:2px solid transparent;
+
+}
+
+.dino-item.active {
+
+  border-color:#c39bd5;
+
+  background:#eee4fb;
+
+}
+
+.progress {
+
+  height:10px;
+
+  background:#f0e8f1;
+
+  border-radius:20px;
+
+  overflow:hidden;
+
+  margin:9px 0;
+
+}
+
+.progress div {
+
+  height:100%;
+
+  background:linear-gradient(90deg,#f5b9d3,#b9dafa,#c5e8d1);
+
+  width:0;
+
+}
+
+.small {font-size:12px;color:#9b899e}
+
+.table-wrap {
+
+  overflow-x:auto;
+
+  border-radius:12px;
+
+  border:1px solid #f0e6ef;
+
+}
+
+table {
+
+  border-collapse:collapse;
+
+  width:100%;
+
+  min-width:510px;
+
+  background:white;
+
+  font-size:13px;
+
+}
+
+th,td {
+
+  border-bottom:1px solid #f0eaf0;
+
+  padding:7px 5px;
+
+  text-align:center;
+
+}
+
+th {
+
+  background:#f9edf5;
+
+  position:sticky;
+
+  top:0;
+
+}
+
+td.color-id {
+
+  font-weight:bold;
+
+  min-width:65px;
+
+  border-right:1px solid #ffffff70;
+
+}
+
+td.color-name {
+
+  text-align:left;
+
+  font-size:11px;
+
+  min-width:100px;
+
+}
+
+td.check-cell {min-width:53px}
+
+.check-cell input {
+
+  width:20px;
+
+  height:20px;
+
+  accent-color:#c18cce;
+
+  cursor:pointer;
+
+}
+
+.search {margin-bottom:10px}
+
+.empty {text-align:center;padding:25px;color:#a18da3}
+
+footer {text-align:center;padding:20px;font-size:11px;color:#ae9bb0}
+
+#loading {font-size:12px;color:#997b9a;margin-top:8px}
+
+@media(max-width:480px) {
+
+  main {padding:11px}
+
+  header {padding-top:22px}
+
+  .panel {padding:12px}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <h1>🦕 ARK Color Collection</h1>
+
+  <p>MY DINO COLOR BOOK</p>
+
+</header>
+
+<main>
+
+  <section class="panel">
+
+    <h2>🦖 恐竜コレクション</h2>
+
+    <div id="dinoList" class="dino-list"></div>
+
+    <div class="actions">
+
+      <button onclick="addDino()">＋ 恐竜を追加</button>
+
+      <button class="secondary" onclick="renameDino()">名前変更</button>
+
+      <button class="danger" onclick="deleteDino()">削除</button>
+
+    </div>
+
+  </section>
+
+  <section class="panel">
+
+    <h2 id="currentName">恐竜を選択してください</h2>
+
+    <div class="small">捕獲したカラーの進捗</div>
+
+    <div class="progress"><div id="progressBar"></div></div>
+
+    <div id="progressText" class="small">0 / 0</div>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>🎨 カラーID・Region管理</h2>
+
+    <input class="search" id="search" placeholder="カラーID・色名で検索..." oninput="renderTable()">
+
+    <div class="actions" style="margin-bottom:10px">
+
+      <button class="secondary" onclick="filterMode='all';renderTable()">すべて</button>
+
+      <button class="secondary" onclick="filterMode='remaining';renderTable()">未捕獲のみ</button>
+
+      <button class="secondary" onclick="filterMode='caught';renderTable()">捕獲済み</button>
+
+    </div>
+
+    <div id="loading">カラーIDをWikiから読み込み中...</div>
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>ID</th>
+
+            <th>カラー名</th>
+
+            <th>R0</th>
+
+            <th>R1</th>
+
+            <th>R2</th>
+
+            <th>R3</th>
+
+            <th>R4</th>
+
+            <th>R5</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="colorTable"></tbody>
+
+      </table>
+
+    </div>
+
+    <p class="small">※ チェックは恐竜ごとに保存されます。</p>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>💾 データ管理</h2>
+
+    <div class="actions">
+
+      <button onclick="exportData()">バックアップ保存</button>
+
+      <button class="secondary" onclick="document.getElementById('importFile').click()">復元</button>
+
+      <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+
+    </div>
+
+    <p class="small">機種変更やブラウザのデータ消去に備えて、定期的にバックアップしてね。</p>
+
+  </section>
+
+</main>
+
+<footer>ARK Color Collection 🦕🌸</footer>
+
+<script>
+
+const STORAGE_KEY = "arkColorCollection_v1";
+
+const COLOR_CACHE = "arkColorWikiData_v1";
+
+let colors = [];
+
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"dinosaurs":[]}');
+
+let selected = 0;
+
+let filterMode = "all";
+
+function save() {
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+  render();
+
+}
+
+function addDino() {
+
+  const name = prompt("恐竜の名前を入力してね");
+
+  if (!name || !name.trim()) return;
+
+  data.dinosaurs.push({
+
+    id:Date.now(),
+
+    name:name.trim(),
+
+    checks:{}
+
+  });
+
+  selected = data.dinosaurs.length - 1;
+
+  save();
+
+}
+
+function renameDino() {
+
+  const d = data.dinosaurs[selected];
+
+  if (!d) return;
+
+  const name = prompt("新しい恐竜名",d.name);
+
+  if (name && name.trim()) {
+
+    d.name = name.trim();
+
+    save();
+
+  }
+
+}
+
+function deleteDino() {
+
+  const d = data.dinosaurs[selected];
+
+  if (!d) return;
+
+  if (!confirm(d.name + " の記録を削除する？")) return;
+
+  data.dinosaurs.splice(selected,1);
+
+  selected = Math.max(0,selected-1);
+
+  save();
+
+}
+
+function selectDino(i) {
+
+  selected = i;
+
+  render();
+
+}
+
+function getDino() {
+
+  return data.dinosaurs[selected];
+
+}
+
+function render() {
+
+  const list = document.getElementById("dinoList");
+
+  list.innerHTML = "";
+
+  data.dinosaurs.forEach((d,i) => {
+
+    const b = document.createElement("button");
+
+    b.className = "dino-item" + (i===selected ? " active":"");
+
+    b.textContent = "🦖 " + d.name;
+
+    b.onclick = () => selectDino(i);
+
+    list.appendChild(b);
+
+  });
+
+  const d = getDino();
+
+  document.getElementById("currentName").textContent =
+
+    d ? "🦕 " + d.name : "恐竜を選択してください";
+
+  updateProgress();
+
+  renderTable();
+
+}
+
+function isChecked(d,id,r) {
+
+  return !!(d && d.checks[id] && d.checks[id][r]);
+
+}
+
+function updateProgress() {
+
+  const d = getDino();
+
+  let total = colors.length * 6;
+
+  let count = 0;
+
+  if (d) {
+
+    colors.forEach(c => {
+
+      for(let r=0;r<6;r++) if(isChecked(d,c.id,r)) count++;
+
+    });
+
+  }
+
+  const percent = total ? count/total*100 : 0;
+
+  document.getElementById("progressBar").style.width = percent+"%";
+
+  document.getElementById("progressText").textContent =
+
+    `${count} / ${total}（${percent.toFixed(1)}%）`;
+
+}
+
+function readable(hex) {
+
+  const h = hex.replace("#","");
+
+  const r=parseInt(h.slice(0,2),16);
+
+  const g=parseInt(h.slice(2,4),16);
+
+  const b=parseInt(h.slice(4,6),16);
+
+  return (r*299+g*587+b*114)/1000 > 145 ? "#333333":"#ffffff";
+
+}
+
+function renderTable() {
+
+  const tbody = document.getElementById("colorTable");
+
+  tbody.innerHTML = "";
+
+  const d = getDino();
+
+  const q = document.getElementById("search").value.toLowerCase();
+
+  colors.filter(c => {
+
+    const checked = d && [0,1,2,3,4,5].some(r=>isChecked(d,c.id,r));
+
+    if(filterMode==="caught" && !checked) return false;
+
+    if(filterMode==="remaining" && checked) return false;
+
+    return String(c.id).includes(q) || c.name.toLowerCase().includes(q);
+
+  }).forEach(c => {
+
+    const tr = document.createElement("tr");
+
+    const id = document.createElement("td");
+
+    id.className = "color-id";
+
+    id.textContent = c.id;
+
+    id.style.background = c.hex;
+
+    id.style.color = readable(c.hex);
+
+    tr.appendChild(id);
+
+    const name = document.createElement("td");
+
+    name.className = "color-name";
+
+    name.textContent = c.name;
+
+    tr.appendChild(name);
+
+    for(let r=0;r<6;r++) {
+
+      const td = document.createElement("td");
+
+      td.className = "check-cell";
+
+      const cb = document.createElement("input");
+
+      cb.type = "checkbox";
+
+      cb.checked = isChecked(d,c.id,r);
+
+      cb.disabled = !d;
+
+      cb.title = `ID ${c.id} / Region ${r}`;
+
+      cb.onchange = () => {
+
+        if (!d.checks[c.id]) d.checks[c.id] = {};
+
+        d.checks[c.id][r] = cb.checked;
+
+        if (!cb.checked) {
+
+          delete d.checks[c.id][r];
+
+          if (!Object.keys(d.checks[c.id]).length) delete d.checks[c.id];
+
+        }
+
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+
+        updateProgress();
+
+      };
+
+      td.appendChild(cb);
+
+      tr.appendChild(td);
+
+    }
+
+    tbody.appendChild(tr);
+
+  });
+
+}
+
+async function loadColors() {
+
+  const cached = localStorage.getItem(COLOR_CACHE);
+
+  if (cached) {
+
+    try { colors = JSON.parse(cached); } catch(e) {}
+
+  }
+
+  if (colors.length) {
+
+    document.getElementById("loading").textContent =
+
+      `カラーID ${colors.length}種類を読み込みました。`;
+
+    render();
+
+    return;
+
+  }
+
+  try {
+
+    const url = "https://ark.wiki.gg/ja/api.php?action=parse&page=Color_IDs&prop=text&format=json&origin=*";
+
+    const response = await fetch(url);
+
+    if (!response.ok) throw new Error("Wiki読み込み失敗");
+
+    const json = await response.json();
+
+    const html = json.parse.text["*"];
+
+    const doc = new DOMParser().parseFromString(html,"text/html");
+
+    const found = new Map();
+
+    doc.querySelectorAll("table tr").forEach(row => {
+
+      const cells = [...row.querySelectorAll("td")];
+
+      if (cells.length < 3) return;
+
+      const idText = cells[0].textContent.trim();
+
+      const id = Number(idText);
+
+      const hexMatch = row.textContent.match(/#[0-9a-fA-F]{6}\b/);
+
+      if (!Number.isInteger(id) || id < 1 || id > 127 || !hexMatch) return;
+
+      const name = cells[1].textContent.trim();
+
+      found.set(id,{
+
+        id,
+
+        name:name || "Unknown",
+
+        hex:hexMatch[0].toUpperCase()
+
+      });
+
+    });
+
+    colors = [...found.values()].sort((a,b)=>a.id-b.id);
+
+    if (!colors.length) throw new Error("カラー表を読み取れませんでした");
+
+    localStorage.setItem(COLOR_CACHE,JSON.stringify(colors));
+
+    document.getElementById("loading").textContent =
+
+      `Wikiから ${colors.length} 種類のカラーIDを読み込みました。`;
+
+    render();
+
+  } catch(e) {
+
+    document.getElementById("loading").textContent =
+
+      "Wikiからの読み込みに失敗しました。通信環境を確認して再読み込みしてください。";
+
+  }
+
+}
+
+function exportData() {
+
+  const payload = {
+
+    version:1,
+
+    data,
+
+    colors
+
+  };
+
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+
+  a.download = "ark-color-backup.json";
+
+  a.click();
+
+  URL.revokeObjectURL(url);
+
+}
+
+function importData(event) {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+
+    try {
+
+      const obj = JSON.parse(reader.result);
+
+      if (!obj.data || !Array.isArray(obj.data.dinosaurs)) throw new Error();
+
+      if (!confirm("現在のデータをバックアップの内容に置き換える？")) return;
+
+      data = obj.data;
+
+      if (Array.isArray(obj.colors) && obj.colors.length) {
+
+        colors = obj.colors;
+
+        localStorage.setItem(COLOR_CACHE,JSON.stringify(colors));
+
+      }
+
+      selected = 0;
+
+      save();
+
+      alert("復元できたよ！");
+
+    } catch(e) {
+
+      alert("バックアップファイルを読み込めませんでした。");
+
+    }
+
+  };
+
+  reader.readAsText(file);
+
+  event.target.value = "";
+
+}
+
+render();
+
+loadColors();
+
+</script>
+
+</body>
+
+</html>
