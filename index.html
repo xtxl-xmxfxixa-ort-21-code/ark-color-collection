@@ -666,93 +666,87 @@ function renderTable() {
 
 }
 
-async function loadColors() {
 
+async function loadColors() {
   const cached = localStorage.getItem(COLOR_CACHE);
 
   if (cached) {
-
-    try { colors = JSON.parse(cached); } catch(e) {}
-
+    try {
+      colors = JSON.parse(cached);
+    } catch(e) {
+      colors = [];
+    }
   }
 
   if (colors.length) {
-
     document.getElementById("loading").textContent =
-
       `カラーID ${colors.length}種類を読み込みました。`;
-
     render();
-
     return;
-
   }
 
   try {
-
-    const url = "https://ark.wiki.gg/ja/api.php?action=parse&page=Color_IDs&prop=text&format=json&origin=*";
+    const url =
+      "https://ark.wiki.gg/api.php?action=parse&page=Colour_ID&prop=text&format=json&origin=*";
 
     const response = await fetch(url);
 
     if (!response.ok) throw new Error("Wiki読み込み失敗");
 
     const json = await response.json();
+    const html = json.parse?.text?.["*"];
 
-    const html = json.parse.text["*"];
+    if (!html) throw new Error("Wikiデータがありません");
 
-    const doc = new DOMParser().parseFromString(html,"text/html");
-
+    const doc = new DOMParser().parseFromString(html, "text/html");
     const found = new Map();
 
     doc.querySelectorAll("table tr").forEach(row => {
-
       const cells = [...row.querySelectorAll("td")];
-
       if (cells.length < 3) return;
 
       const idText = cells[0].textContent.trim();
-
       const id = Number(idText);
 
-      const hexMatch = row.textContent.match(/#[0-9a-fA-F]{6}\b/);
+      const validId =
+        (id >= 1 && id <= 100) ||
+        (id >= 128 && id <= 254);
 
-      if (!Number.isInteger(id) || id < 1 || id > 127 || !hexMatch) return;
+      if (!Number.isInteger(id) || !validId) return;
+
+      const hexMatch = row.textContent.match(/#[0-9a-fA-F]{6}\b/);
+      if (!hexMatch) return;
 
       const name = cells[1].textContent.trim();
 
-      found.set(id,{
-
+      found.set(id, {
         id,
-
-        name:name || "Unknown",
-
-        hex:hexMatch[0].toUpperCase()
-
+        name: name || "Unknown",
+        hex: hexMatch[0].toUpperCase()
       });
-
     });
 
-    colors = [...found.values()].sort((a,b)=>a.id-b.id);
+    colors = [...found.values()].sort((a,b) => a.id-b.id);
 
-    if (!colors.length) throw new Error("カラー表を読み取れませんでした");
+    if (!colors.length) {
+      throw new Error("カラー表を読み取れませんでした");
+    }
 
-    localStorage.setItem(COLOR_CACHE,JSON.stringify(colors));
+    localStorage.setItem(COLOR_CACHE, JSON.stringify(colors));
 
     document.getElementById("loading").textContent =
-
       `Wikiから ${colors.length} 種類のカラーIDを読み込みました。`;
 
     render();
 
   } catch(e) {
+    console.error(e);
 
     document.getElementById("loading").textContent =
-
-      "Wikiからの読み込みに失敗しました。通信環境を確認して再読み込みしてください。";
-
+      "Wikiからの読み込みに失敗しました。";
   }
-
 }
+
 
 function exportData() {
 
