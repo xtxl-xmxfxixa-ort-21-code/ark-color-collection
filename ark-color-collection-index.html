@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8c6df">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ARK Color Collection</title>
+<style>
+:root{--ink:#62556d;--muted:#9a8da3;--pink:#f7c4dc;--lav:#d9cafa;--blue:#c5e6fb;--mint:#c9efd9;--yellow:#fff0b8;--paper:#fffafd;--line:#f0e5f0}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#fff7fb,#f8f7ff 55%,#f2fbff);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+header{padding:25px 16px 22px;text-align:center;background:linear-gradient(115deg,#ffcde1,#d9cafa 52%,#c5eafb);border-radius:0 0 28px 28px;box-shadow:0 5px 18px #aa8fb522}
+header h1{margin:0;font-size:24px;letter-spacing:.3px}header p{margin:7px 0 0;font-size:11px;letter-spacing:2px;color:#806c8a}
+main{max-width:920px;margin:auto;padding:14px}
+.panel{background:#ffffffed;border:1px solid #fff;border-radius:20px;padding:15px;margin:0 0 14px;box-shadow:0 5px 18px #927b9a12}
+h2{font-size:17px;margin:0 0 12px}
+button,input{font:inherit}button{border:0;border-radius:13px;padding:10px 14px;background:linear-gradient(135deg,#f9d4e5,#f3dff0);color:#705b75;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}button.secondary{background:linear-gradient(135deg,#e3dcfb,#dceafa)}button.mint{background:linear-gradient(135deg,#d8f2e2,#d7f0f5)}button.yellow{background:linear-gradient(135deg,#fff1c4,#ffe3d3)}button.danger{background:#ffe1e4;color:#9b5d69}
+input{border:1px solid #eadfec;border-radius:12px;padding:11px;width:100%;color:var(--ink);background:#fff;outline:none}
+input:focus{border-color:#c7a9df;box-shadow:0 0 0 3px #e9ddf766}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.dino-list{display:flex;gap:8px;overflow-x:auto;padding:3px 0 12px}
+.dino-item{flex-shrink:0;background:#f8e8f2;border:2px solid transparent}
+.dino-item.active{border-color:#b99bdc;background:#eee6ff}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.progress{height:12px;background:#f1eaf3;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#f5aecd,#c5aaf4,#a9dff5,#aee3c3);transition:width .2s}
+.search{margin-bottom:10px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;max-height:65vh}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:550px;background:white;font-size:13px}
+th,td{border-bottom:1px solid #f1eaf2;padding:7px 5px;text-align:center}
+th{background:#f8eff8;position:sticky;top:0;z-index:2}
+td.color-id{font-weight:800;min-width:58px;position:sticky;left:0;z-index:1;border-right:1px solid #ffffff80}
+td.color-name{text-align:left;font-size:11px;min-width:145px}
+td.check-cell{min-width:49px}
+.check-cell input{width:19px;height:19px;accent-color:#bd8fd0;cursor:pointer;padding:0}
+tr:last-child td{border-bottom:0}
+#loading{font-size:12px;margin:9px 0;color:#8a7195}
+.status{padding:10px 12px;border-radius:13px;background:#f8f1fb}
+footer{text-align:center;padding:18px;font-size:11px;color:#ad9bb2}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{padding:8px 12px;font-size:12px}
+@media(max-width:520px){main{padding:10px}header{padding-top:22px}.panel{padding:12px}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><h1>🦕 ARK Color Collection</h1><p>MY DINO COLOR BOOK ✦ ASA</p></header>
+<main>
+<section class="panel">
+<h2>🦖 恐竜コレクション</h2>
+<div id="dinoList" class="dino-list"></div>
+<div class="actions">
+<button onclick="addDino()">＋ 恐竜を追加</button>
+<button class="secondary" onclick="renameDino()">名前変更</button>
+<button class="danger" onclick="deleteDino()">削除</button>
+</div>
+</section>
+<section class="panel">
+<h2 id="currentName">恐竜を選択してください</h2>
+<div class="small">この恐竜のカラー捕獲進捗</div>
+<div class="progress"><div id="progressBar"></div></div>
+<div id="progressText" class="small">0 / 0</div>
+</section>
+<section class="panel">
+<h2>🎨 カラーID・Region管理</h2>
+<div class="small">対象：ID 1〜100、128〜254（合計227種類）</div>
+<input class="search" id="search" placeholder="カラーID・色名で検索..." oninput="renderTable()">
+<div class="filters">
+<button class="secondary" onclick="setFilter('all')">すべて</button>
+<button class="mint" onclick="setFilter('remaining')">未捕獲のみ</button>
+<button class="yellow" onclick="setFilter('caught')">捕獲済み</button>
+</div>
+<div id="loading" class="status">カラーIDをWikiから読み込み中...</div>
+<div class="actions" style="margin-bottom:9px"><button class="secondary" onclick="loadColors(true)">カラー一覧を再読み込み</button></div>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>カラー名</th><th>R0</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>R5</th></tr></thead>
+<tbody id="colorTable"></tbody>
+</table></div>
+<p class="small">※ チェックは恐竜ごとに保存されます。恐竜が使わないRegionは空欄のままでも大丈夫。</p>
+</section>
+<section class="panel">
+<h2>💾 データ管理</h2>
+<div class="actions">
+<button class="mint" onclick="exportData()">バックアップ保存</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">バックアップから復元</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+<p class="small">恐竜名・捕獲チェック・カラー一覧をJSONに保存できます。別端末ではバックアップを復元してください。</p>
+</section>
+</main>
+<footer>ARK Color Collection 🦕🌸</footer>
+<script>
+"use strict";
+const STORAGE_KEY="arkColorCollection_v1";
+const COLOR_CACHE="arkColorWikiData_v2";
+let colors=[];
+let data;
+try{data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{"dinosaurs":[]}')}catch(e){data={dinosaurs:[]}}
+if(!data||!Array.isArray(data.dinosaurs))data={dinosaurs:[]};
+let selected=0,filterMode="all",loading=false;
+
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));render()}
+function addDino(){const name=prompt("恐竜の名前を入力してね");if(!name||!name.trim())return;data.dinosaurs.push({id:Date.now(),name:name.trim(),checks:{}});selected=data.dinosaurs.length-1;save()}
+function renameDino(){const d=getDino();if(!d)return;const name=prompt("新しい恐竜名",d.name);if(name&&name.trim()){d.name=name.trim();save()}}
+function deleteDino(){const d=getDino();if(!d)return;if(!confirm(d.name+" の記録を削除する？"))return;data.dinosaurs.splice(selected,1);selected=Math.max(0,selected-1);save()}
+function selectDino(i){selected=i;render()}
+function getDino(){return data.dinosaurs[selected]}
+function setFilter(mode){filterMode=mode;renderTable()}
+function isChecked(d,id,r){return !!(d&&d.checks&&d.checks[id]&&d.checks[id][r])}
+function render(){
+ const list=document.getElementById("dinoList");list.innerHTML="";
+ data.dinosaurs.forEach((d,i)=>{const b=document.createElement("button");b.className="dino-item"+(i===selected?" active":"");b.textContent="🦖 "+d.name;b.onclick=()=>selectDino(i);list.appendChild(b)});
+ const d=getDino();document.getElementById("currentName").textContent=d?"🦕 "+d.name:"恐竜を選択してください";
+ updateProgress();renderTable();
+}
+function updateProgress(){
+ const d=getDino(),total=colors.length*6;let count=0;
+ if(d)colors.forEach(c=>{for(let r=0;r<6;r++)if(isChecked(d,c.id,r))count++});
+ const p=total?count/total*100:0;document.getElementById("progressBar").style.width=p+"%";
+ document.getElementById("progressText").textContent=`${count} / ${total}（${p.toFixed(1)}%）`;
+}
+function readable(hex){const h=hex.replace("#","");const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return(r*299+g*587+b*114)/1000>145?"#333":"#fff"}
+function renderTable(){
+ const tbody=document.getElementById("colorTable");if(!tbody)return;tbody.innerHTML="";
+ const d=getDino(),q=(document.getElementById("search").value||"").toLowerCase();
+ colors.filter(c=>{
+  const checked=d&&[0,1,2,3,4,5].some(r=>isChecked(d,c.id,r));
+  if(filterMode==="caught"&&!checked)return false;if(filterMode==="remaining"&&checked)return false;
+  return String(c.id).includes(q)||c.name.toLowerCase().includes(q);
+ }).forEach(c=>{
+  const tr=document.createElement("tr"),id=document.createElement("td");id.className="color-id";id.textContent=c.id;id.style.background=c.hex;id.style.color=readable(c.hex);tr.appendChild(id);
+  const name=document.createElement("td");name.className="color-name";name.textContent=c.name;tr.appendChild(name);
+  for(let r=0;r<6;r++){const td=document.createElement("td");td.className="check-cell";const cb=document.createElement("input");cb.type="checkbox";cb.checked=isChecked(d,c.id,r);cb.disabled=!d;cb.title=`ID ${c.id} / Region ${r}`;cb.onchange=()=>{if(!d.checks[c.id])d.checks[c.id]={};if(cb.checked)d.checks[c.id][r]=true;else{delete d.checks[c.id][r];if(!Object.keys(d.checks[c.id]).length)delete d.checks[c.id]}localStorage.setItem(STORAGE_KEY,JSON.stringify(data));updateProgress()};td.appendChild(cb);tr.appendChild(td)}
+  tbody.appendChild(tr);
+ });
+}
+function allowedId(id){return Number.isInteger(id)&&((id>=1&&id<=100)||(id>=128&&id<=254))}
+function parseWikiHTML(html){
+ const doc=new DOMParser().parseFromString(html,"text/html"),found=new Map();
+ // The wiki page uses list entries rather than a conventional data table.
+ doc.querySelectorAll("li").forEach(li=>{
+  const text=(li.innerText||li.textContent||"").replace(/\s+/g," ").trim();
+  const idMatch=text.match(/\bID\s*:\s*(\d+)\b/i);
+  const hexMatch=text.match(/sRGB\s*:\s*#?([0-9a-f]{6})\b/i)||text.match(/#([0-9a-f]{6})\b/i);
+  if(!idMatch||!hexMatch)return;
+  const id=Number(idMatch[1]);if(!allowedId(id))return;
+  let name=text.replace(/^.*?\bID\s*:\s*\d+\s*/i,"");
+  name=name.replace(/\bsRGB\s*:.*$/i,"").replace(/#[0-9a-f]{6}/ig,"").trim();
+  if(!name)return;
+  found.set(id,{id,name,hex:"#"+hexMatch[1].toUpperCase()});
+ });
+ return [...found.values()].sort((a,b)=>a.id-b.id);
+}
+async function loadColors(force=false){
+ if(loading)return;loading=true;
+ const status=document.getElementById("loading");status.textContent="Wikiからカラー情報を取得中...";
+ if(!force){try{const cached=JSON.parse(localStorage.getItem(COLOR_CACHE)||"[]");if(Array.isArray(cached)&&cached.length>=200)colors=cached}catch(e){}}
+ if(colors.length>=200&&!force){status.textContent=`保存済みのカラーID ${colors.length}種類を表示中。`;loading=false;render();return}
+ try{
+  const endpoint="https://ark.wiki.gg/api.php?action=parse&page=Color_ID&prop=text&format=json&origin=*";
+  const response=await fetch(endpoint,{headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const json=await response.json();
+  if(json.error)throw new Error(json.error.info||"Wiki API error");
+  const html=json.parse&&json.parse.text&&json.parse.text["*"];
+  if(!html)throw new Error("Wikiから本文を取得できませんでした");
+  const parsed=parseWikiHTML(html);
+  if(parsed.length<200)throw new Error("読み取れたカラー数が不足しています（"+parsed.length+"件）");
+  colors=parsed;localStorage.setItem(COLOR_CACHE,JSON.stringify(colors));
+  status.textContent=`Wikiから ${colors.length} 種類のカラーIDを読み込みました。`;
+  render();
+ }catch(e){
+  console.error(e);
+  // If a previous cache exists, keep showing it instead of discarding the list.
+  if(!colors.length){try{const old=JSON.parse(localStorage.getItem(COLOR_CACHE)||"[]");if(Array.isArray(old))colors=old}catch(ignore){}}
+  status.textContent=colors.length?`通信できなかったため、保存済みの ${colors.length} 種類を表示中。`:"読み込みに失敗しました。通信環境を確認して、再読み込みを試してください。";
+  render();
+ }finally{loading=false}
+}
+function exportData(){
+ const payload={version:2,data,colors};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ark-color-collection-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importData(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{try{const obj=JSON.parse(reader.result);if(!obj.data||!Array.isArray(obj.data.dinosaurs))throw new Error();if(!confirm("現在のデータをバックアップの内容に置き換える？"))return;data=obj.data;if(Array.isArray(obj.colors)&&obj.colors.length){colors=obj.colors;localStorage.setItem(COLOR_CACHE,JSON.stringify(colors))}selected=0;save();alert("復元できたよ！")}catch(e){alert("バックアップファイルを読み込めませんでした。")}finally{event.target.value=""}};
+ reader.readAsText(file);
+}
+render();loadColors();
+</script>
+</body>
+</html>
